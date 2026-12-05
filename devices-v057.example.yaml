@@ -1,0 +1,6 @@
+devices:
+  - {id: thermostat, name: Setpoint, type: climate, state_topic: casa/clima/state, command_topic: casa/clima/set, min: 16, max: 30, unit: '°C'}
+  - {id: cover, name: Tapparella, type: cover, state_topic: casa/tapparella/state, command_topic: casa/tapparella/set, unit: '%'}
+  - {id: power, name: Potenza, type: energy, topic: casa/potenza, unit: W, precision: 0}
+  - {id: camera, name: Telecamera, type: camera, topic: casa/camera/state, snapshot_url: 'http://192.168.178.120/snapshot.jpg'}
+  - {id: ha_light, name: Luce HA, type: switch, state_topic: smartpanel/ha/light/state, command_topic: smartpanel/ha/light/set, on_value: 'ON', off_value: 'OFF'}

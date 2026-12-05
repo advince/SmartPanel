@@ -1,0 +1,17 @@
+display:
+  width: 800
+  height: 480
+  rotation: 0
+  fps: 10
+  driver: kmsdrm
+  touch_rotate: false
+theme:
+  background: '#101722'
+  card: '#1c2736'
+  text: '#f1f5f9'
+  muted: '#94a3b8'
+  accent: '#3b82f6'
+
+calendar:
+  timezone: Europe/Rome
+  refresh_interval: 300

@@ -1,0 +1,8 @@
+# Example devices: replace topics with your actual MQTT topics.
+devices:
+  - {id: temperatura, name: Temperatura, room: Soggiorno, type: sensor, topic: smartpanel/test/temperatura, unit: '°C'}
+  - {id: umidita, name: Umidità, room: Soggiorno, type: sensor, topic: smartpanel/test/umidita, unit: '%'}
+  - {id: potenza, name: Potenza, room: Casa, type: sensor, topic: smartpanel/test/potenza, unit: W, precision: 0}
+  - {id: luce, name: Luce, room: Soggiorno, type: state, topic: smartpanel/test/luce}
+  - {id: esp_temp, name: Temperatura ESP32, room: Laboratorio, type: sensor, topic: smartpanel/test/esp32, path: temperature, unit: '°C'}
+  - {id: esp_rssi, name: Segnale ESP32, room: Laboratorio, type: sensor, topic: smartpanel/test/esp32, path: rssi, unit: dBm, precision: 0}

@@ -1,0 +1,27 @@
+[Unit]
+Description=SmartPanel dashboard
+After=network.target systemd-user-sessions.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=@USER@
+SupplementaryGroups=video render input tty
+WorkingDirectory=@ROOT@
+ExecStart=/usr/bin/python3 @ROOT@/main.py
+Environment=PYTHONUNBUFFERED=1
+StandardInput=tty-force
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+StandardOutput=journal
+StandardError=journal
+Restart=always
+RestartSec=5
+WatchdogSec=30
+TimeoutStartSec=90
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

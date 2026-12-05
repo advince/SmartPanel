@@ -1,0 +1,19 @@
+# Shared header on all pages; logical resolution 800x480.
+header: &header
+  - {type: clock, position: [15, 0], size: [280, 100], navigate: Home}
+  - {type: weather, position: [300, 0], size: [175, 100], navigate: Meteo}
+  - {type: status, position: [480, 0], size: [205, 100], navigate: Sistema}
+  - {type: home_icon, position: [690, 15], size: [48, 48], navigate: Domotica}
+  - {type: gear, position: [745, 15], size: [48, 48], navigate: Impostazioni}
+pages:
+  Home:
+    - {type: agenda, position: [20, 110], size: [400, 355]}
+    - {type: month, position: [435, 110], size: [345, 355]}
+  Sistema:
+    - {type: system, position: [20, 110], size: [760, 355]}
+  Impostazioni:
+    - {type: settings, position: [20, 110], size: [760, 355]}
+  Meteo:
+    - {type: forecast, position: [20, 110], size: [760, 355]}
+  Domotica:
+    - {type: smart_home, position: [20, 110], size: [760, 355]}
