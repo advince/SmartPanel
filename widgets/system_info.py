@@ -2,6 +2,7 @@ import socket
 from pathlib import Path
 
 def read_system():
+    """Legge IP locale (via socket UDP), temperatura CPU (/sys) e % RAM usata (/proc/meminfo)."""
     ip = 'Offline'
     try:
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:

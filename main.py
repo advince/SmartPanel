@@ -31,6 +31,7 @@ from widgets.system_info import read_system
 DAYS = ['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica']
 
 def main():
+    """Punto di ingresso principale: inizializza display, servizi, widget ed esegue il loop UI."""
     pg.display.init()
     pg.font.init()
     screen = pg.display.set_mode((display['width'],display['height']),pg.FULLSCREEN)
@@ -56,6 +57,7 @@ def main():
     layouts = {name: layout.get("header", []) + specs for name, specs in layout["pages"].items()}
     manager = WidgetManager(layouts, cfg['theme'])
     def navigate(name):
+        """Cambia la pagina attiva se il nome esiste nei layout caricati."""
         nonlocal page
         if name in layouts:
             page = name

@@ -1,8 +1,10 @@
 import pygame as pg
 from core.widget import BaseWidget
 class Widget(BaseWidget):
+    """Widget icona casa nell'header per Smart Home con LED di stato connessione MQTT."""
     native_size=(48,48)
     def render(self,ui,context):
+        """Disegna l'icona della casa e un indicatore verde/grigio in base allo stato MQTT."""
         ui.card((0,0,48,48))
         c=ui.color('text')
         pg.draw.lines(ui.surface,c,False,[(7,23),(24,9),(41,23)],3)

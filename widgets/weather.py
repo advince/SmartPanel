@@ -3,6 +3,7 @@ from core.widget import BaseWidget
 from services.weather import description
 
 def icon(ui,x,y,code,day=True):
+    """Disegna un'icona meteo stilizzata (sole/luna, nuvola, pioggia) dal codice WMO."""
     s=ui.surface
     if code in (0,1,2):
         pg.draw.circle(s,(250,190,60) if day else (190,205,235),(x,y-5),15)
@@ -14,11 +15,14 @@ def icon(ui,x,y,code,day=True):
             for dx in (-12,0,12): pg.draw.line(s,(100,190,250),(x+dx,y+20),(x+dx-3,y+28),3)
 
 def number(value,suffix=''):
+    """Formatta un valore numerico arrotondato all'intero con suffisso, oppure '--' se assente."""
     return f'{value:.0f}{suffix}' if isinstance(value,(int,float)) else '--'
 
 class Widget(BaseWidget):
+    """Widget meteo compatto nell'header con icona, temperatura attuale e stato connessione."""
     native_size=(200,100)
     def render(self,ui,context):
+        """Renderizza le condizioni meteo correnti lette da `context.weather`."""
         data,status=context.weather.snapshot()
         c=(data or {}).get('current',{})
         ui.card((0,5,200,90))

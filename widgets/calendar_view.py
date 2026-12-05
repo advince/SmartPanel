@@ -5,17 +5,22 @@ from datetime import date
 MONTHS = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre']
 
 class CalendarView:
+    """Modello e renderer condiviso del calendario mensile e del giorno attualmente selezionato."""
+
     def __init__(self):
+        """Imposta mese/anno correnti e seleziona la data odierna."""
         today = date.today()
         self.year, self.month = today.year, today.month
         self.selected = today
 
     def move(self, delta):
+        """Sposta il mese visualizzato avanti o indietro di `delta` mesi."""
         index = self.year * 12 + self.month - 1 + delta
         self.year, month = divmod(index, 12)
         self.month = month + 1
 
     def draw(self, ui, rect, events=None):
+        """Disegna la griglia mensile, i pulsanti mese precedente/successivo e i pallini evento."""
         x,y,w,h = rect
         ui.card(rect)
         ui.button((x+10,y+10,36,32), '<', lambda: self.move(-1))

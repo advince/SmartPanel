@@ -3,8 +3,10 @@ import pygame as pg
 from core.widget import BaseWidget
 
 class Widget(BaseWidget):
+    """Widget icona ingranaggio nell'header per accedere alla pagina Impostazioni."""
     native_size = (48, 48)
     def render(self, ui, context):
+        """Disegna un'icona ingranaggio vettoriale tramite poligono a 32 vertici."""
         ui.card((0, 0, 48, 48))
         color = ui.color('text')
         points = []

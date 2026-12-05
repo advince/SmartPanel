@@ -1,10 +1,16 @@
 import pygame as pg
 from core.widget import BaseWidget
 class Widget(BaseWidget):
+    """Widget per attivare/disattivare i singoli calendari Google e forzare la sincronizzazione."""
     native_size=(760,305)
-    def setup(self,options): self.offset=0
-    def scroll(self,delta): self.offset=max(0,self.offset+delta)
+    def setup(self,options):
+        """Inizializza l'offset di paginazione della lista calendari."""
+        self.offset=0
+    def scroll(self,delta):
+        """Scorre la lista dei calendari di `delta` posizioni."""
+        self.offset=max(0,self.offset+delta)
     def render(self,ui,context):
+        """Disegna i calendari disponibili con stato, ruolo, colore e pulsante ON/OFF."""
         service=context.service
         ui.card((0,0,760,305))
         ui.text('Gestione calendari',20,10,24)

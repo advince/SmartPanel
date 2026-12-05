@@ -6,13 +6,18 @@ from urllib.parse import urlencode
 CURRENT='temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,is_day'
 DAILY='weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'
 def request(url, params):
+    """Esegue una GET HTTP con query string e decodifica la risposta JSON."""
     with urlopen(url+'?'+urlencode(params),timeout=15) as response:
         return json.load(response)
 def save(path, data):
+    """Salva dati JSON su file in modo atomico tramite file temporaneo."""
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(data)); tmp.replace(path)
 class WeatherService:
+    """Servizio meteo basato su Open-Meteo con cache locale e ricerca comuni italiani."""
+
     def __init__(self, root, config):
+        """Carica la località salvata e avvia i thread di aggiornamento meteo e geocoding."""
         self.config=dict(config); self.path=Path(root)/'data/weather.json'
         self.preferences=Path(root)/'data/weather_location.json'
         try: self.config.update(json.loads(self.preferences.read_text()))
@@ -22,14 +27,20 @@ class WeatherService:
         self.query=''; self.search_state=([], ''); self.search_generation=0
         self.thread=threading.Thread(target=self.run,daemon=True); self.thread.start()
         self.search_thread=threading.Thread(target=self.search_loop,daemon=True); self.search_thread.start()
-    def key(self): return [self.config.get('latitude',45.4642),self.config.get('longitude',9.19),self.config.get('timezone','Europe/Rome')]
-    def snapshot(self): return self.state
+    def key(self):
+        """Restituisce la chiave [latitudine, longitudine, timezone] corrente per validare la cache."""
+        return [self.config.get('latitude',45.4642),self.config.get('longitude',9.19),self.config.get('timezone','Europe/Rome')]
+    def snapshot(self):
+        """Restituisce la tupla (dati_meteo, stato_connessione)."""
+        return self.state
     def search(self, query):
+        """Avvia una ricerca asincrona di comuni italiani per la query inserita."""
         with self.lock:
             self.query=query.strip(); self.search_generation+=1
             self.search_state=([], 'Ricerca...' if len(self.query)>=2 else 'Inserisci almeno 2 lettere')
             self.search_wake.set()
     def search_loop(self):
+        """Thread worker che interroga l'API di geocoding Open-Meteo evitando risultati obsoleti."""
         while not self.stop.is_set():
             self.search_wake.wait(); self.search_wake.clear()
             if self.stop.is_set(): break
@@ -43,6 +54,7 @@ class WeatherService:
             with self.lock:
                 if generation==self.search_generation: self.search_state=state
     def select(self, result):
+        """Salva il comune selezionato su disco e richiede un aggiornamento meteo immediato."""
         config=dict(location=result['name'],latitude=result['latitude'],longitude=result['longitude'],timezone=result.get('timezone','Europe/Rome'))
         try: save(self.preferences,config)
         except OSError: return False
@@ -50,6 +62,7 @@ class WeatherService:
             self.config.update(config); self.state=(None,'Aggiornamento...'); self.wake.set()
         return True
     def run(self):
+        """Thread worker che carica la cache offline e aggiorna periodicamente le previsioni."""
         try:
             cached=json.loads(self.path.read_text())
             with self.lock:
@@ -69,8 +82,10 @@ class WeatherService:
                 print('Weather:',exc,flush=True)
             self.wake.wait(max(60,int(self.config.get('refresh_interval',900))))
     def shutdown(self):
+        """Segnala l'arresto ai thread di aggiornamento e ricerca."""
         self.stop.set(); self.wake.set(); self.search_wake.set()
 def description(code):
+    """Traduce il codice meteo WMO di Open-Meteo in una breve descrizione italiana."""
     if code==0:return 'Sereno'
     if code in (1,2):return 'Parz. nuvoloso'
     if code==3:return 'Nuvoloso'

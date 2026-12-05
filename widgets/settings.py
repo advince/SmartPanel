@@ -3,21 +3,31 @@ from services.lifecycle import system_action
 from widgets.calendar_settings import Widget as CalendarSettings
 
 class Widget(BaseWidget):
+    """Widget impostazioni multi-schermata (calendari, meteo con tastiera virtuale, energia, sistema)."""
     native_size=(760,305)
     def setup(self, options):
+        """Inizializza sottomenu attivo, sotto-widget calendari, query meteo ed eventuali errori."""
         self.mode='menu'; self.cal=CalendarSettings(); self.cal.setup(options)
         self.query=''; self.offset=0; self.error=''
-    def set_mode(self, mode): self.mode=mode; self.error=''
-    def add(self, char): self.query=(self.query+char)[:40]
+    def set_mode(self, mode):
+        """Cambia sottomenu azzerando l'eventuale messaggio di errore."""
+        self.mode=mode; self.error=''
+    def add(self, char):
+        """Aggiunge un carattere alla ricerca comune limitandola a 40 caratteri."""
+        self.query=(self.query+char)[:40]
     def search(self, weather):
+        """Avvia la ricerca del comune tramite WeatherService e passa alla vista risultati."""
         self.offset=0; weather.search(self.query); self.set_mode('results')
     def select(self, weather, result):
+        """Salva il comune selezionato e torna alla schermata meteo, mostrando errore se fallisce."""
         if weather.select(result): self.set_mode('weather')
         else: self.error='Errore salvataggio: riprova'
     def execute_action(self):
+        """Esegue l'azione di sistema confermata (poweroff/reboot) catturando eventuali errori."""
         try: system_action(self.mode)
         except Exception as exc: self.error=str(exc)
     def render(self, ui, context):
+        """Renderizza la schermata corrispondente allo stato `self.mode` corrente."""
         w=context.weather
         if self.mode=='calendar':
             self.cal.render(ui,context)

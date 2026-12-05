@@ -3,17 +3,24 @@ from html.parser import HTMLParser
 from functools import lru_cache
 
 class DescriptionParser(HTMLParser):
+    """Converte la descrizione HTML di un evento Google Calendar in testo semplice con a capo ed elenchi."""
     def __init__(self):
+        """Inizializza il parser abilitando la conversione delle entità HTML."""
         super().__init__(convert_charrefs=True)
         self.parts=[]
-    def handle_data(self,data): self.parts.append(data)
+    def handle_data(self,data):
+        """Accumula il testo normale incontrato nel documento."""
+        self.parts.append(data)
     def handle_starttag(self,tag,attrs):
+        """Inserisce interruzioni di riga o punti elenco in corrispondenza dei tag di blocco."""
         if tag in ("br","p","div","li"): self.parts.append("\n" if tag != "li" else "\n• ")
     def handle_endtag(self,tag):
+        """Chiude i tag di blocco aggiungendo una nuova riga."""
         if tag in ("p","div","li"): self.parts.append("\n")
 
 @lru_cache(maxsize=16)
 def wrap_description(raw,font):
+    """Effettua il word-wrap della descrizione HTML entro 360px per il font indicato."""
     parser=DescriptionParser(); parser.feed(raw); parser.close()
     lines=[]
     for paragraph in "".join(parser.parts).splitlines():
@@ -32,15 +39,22 @@ def wrap_description(raw,font):
 
 from core.widget import BaseWidget
 class Widget(BaseWidget):
+    """Widget agenda giornaliera con lista appuntamenti paginata e vista dettaglio."""
     native_size=(400,355)
     def setup(self,options):
+        """Inizializza offset di scorrimento, evento selezionato e data precedente."""
         self.offset=0; self.detail=None; self.last_selected=None; self.description_offset=0
-    def scroll(self,delta): self.offset=max(0,self.offset+delta)
+    def scroll(self,delta):
+        """Scorre l'elenco degli appuntamenti mantenendo l'offset non negativo."""
+        self.offset=max(0,self.offset+delta)
     def select_event(self,event):
+        """Apre o chiude il dettaglio dell'evento azzerando lo scorrimento della descrizione."""
         self.detail=event; self.description_offset=0
     def scroll_description(self,delta):
+        """Scorre il testo della descrizione nella vista dettaglio."""
         self.description_offset=max(0,self.description_offset+delta)
     def render(self,ui,context):
+        """Disegna la lista degli eventi del giorno selezionato oppure il dettaglio dell'evento scelto."""
         if self.last_selected != context.selected.selected:
             self.offset=0; self.detail=None; self.last_selected=context.selected.selected
         daily=context.events.get(context.selected.selected,())

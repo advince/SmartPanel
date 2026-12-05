@@ -3,7 +3,10 @@ import time
 from collections import OrderedDict
 
 class MQTTService:
+    """Client MQTT asincrono (paho-mqtt) che riceve messaggi, aggiorna i dispositivi e pubblica comandi."""
+
     def __init__(self, config, devices=None):
+        """Configura il client MQTT, le sottoscrizioni e avvia il loop di rete in background."""
         self.devices = devices
         if devices: devices.publisher = self.publish
         self.config = config
@@ -38,6 +41,7 @@ class MQTTService:
             self.status = 'Errore: ' + str(exc)[:65]
 
     def _connect(self, client, userdata, flags, reason, properties=None):
+        """Callback di connessione: aggiorna lo stato e sottoscrive tutti i topic configurati."""
         with self.lock:
             self.status = 'Connesso' if reason == 0 else 'Connessione rifiutata: ' + str(reason)
         if reason == 0:
@@ -45,10 +49,12 @@ class MQTTService:
                 client.subscribe(topic, qos=0)
 
     def _disconnect(self, client, userdata, *args):
+        """Callback di disconnessione: segnala lo stato di riconnessione."""
         with self.lock:
             self.status = 'Disconnesso - riconnessione'
 
     def _message(self, client, userdata, msg):
+        """Callback di ricezione: inoltra al DeviceManager e conserva gli ultimi 100 topic per la diagnostica."""
         if self.devices and len(msg.payload) <= 65536:
             self.devices.receive(msg.topic, msg.payload)
         with self.lock:
@@ -59,10 +65,12 @@ class MQTTService:
                 self.messages.popitem(last=False)
 
     def snapshot(self):
+        """Restituisce stato connessione, contatore totale messaggi e ultimi topic in ordine inverso."""
         with self.lock:
             return self.status, self.total, list(reversed(self.messages.items()))
 
     def publish(self, topic, payload):
+        """Pubblica un messaggio MQTT con QoS 1 se il client è connesso."""
         if self.client is None or not self.client.is_connected(): return False
         try:
             return self.client.publish(topic, payload, qos=1, retain=False).rc == 0
@@ -70,6 +78,7 @@ class MQTTService:
             return False
 
     def shutdown(self):
+        """Disconnette il client MQTT e arresta il thread di rete."""
         if self.client is not None:
             self.client.disconnect()
             self.client.loop_stop()

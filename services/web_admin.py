@@ -12,6 +12,7 @@ from services.web_forms import config_form, device_form, layout_form
 FILES = ('config.yaml', 'layout.yaml', 'devices.yaml')
 
 def atomic(path, content):
+    """Scrive `content` su `path` in modo atomico usando un file temporaneo nella stessa cartella."""
     fd, tmp = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, 'w') as f: f.write(content)
@@ -20,6 +21,7 @@ def atomic(path, content):
         if os.path.exists(tmp): os.unlink(tmp)
 
 def validate(name, obj, root):
+    """Valida la struttura e i vincoli di config.yaml, layout.yaml o devices.yaml prima del salvataggio."""
     if not isinstance(obj, dict): raise ValueError('Attesa una mappa YAML')
     if name == 'devices.yaml':
         if not isinstance(obj.get('devices'), list): raise ValueError('devices deve essere una lista')
@@ -48,6 +50,7 @@ def validate(name, obj, root):
         web=obj.get('web',{}); assert 1<=int(web.get('port',8080))<=65535
 
 def start(root, cfg, calendar, weather, mqtt, restart=None):
+    """Avvia il server HTTP locale di amministrazione con Basic Auth, protezione CSRF e backup YAML."""
     settings=cfg.get('web',{})
     if not settings.get('enabled',False): return None
     root=root.resolve(); data=root/'data'; data.mkdir(exist_ok=True)
@@ -57,19 +60,29 @@ def start(root, cfg, calendar, weather, mqtt, restart=None):
     if len(password)<16: raise ValueError('Password web troppo corta')
     auth='Basic '+base64.b64encode(('admin:'+password).encode()).decode(); csrf=secrets.token_urlsafe(32)
     esc=lambda v: html.escape(str(v),quote=True)
-    def form(action, body): return f'<form method="post" action="{action}"><input type="hidden" name="csrf" value="{csrf}">{body}</form>'
+    def form(action, body):
+        """Genera un form HTML POST protetto dal token CSRF di sessione."""
+        return f'<form method="post" action="{action}"><input type="hidden" name="csrf" value="{csrf}">{body}</form>'
     class Handler(BaseHTTPRequestHandler):
+        """Gestore HTTP delle pagine di amministrazione e delle azioni POST."""
         def setup(self):
+            """Imposta un timeout sul socket per evitare connessioni appese."""
             super().setup(); self.connection.settimeout(8)
-        def log_message(self,*args): pass
+        def log_message(self,*args):
+            """Silenzia il log HTTP standard su stderr."""
+            pass
         def allowed(self):
+            """Verifica l'intestazione Authorization Basic in tempo costante."""
             if hmac.compare_digest(self.headers.get('Authorization',''),auth): return True
             self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="SmartPanel"'); self.end_headers(); return False
         def send(self, body, status=200):
+            """Invia una risposta HTML con header di sicurezza (CSP, no-store, X-Frame-Options)."""
             payload=body.encode(); self.send_response(status); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Cache-Control','no-store'); self.send_header('X-Frame-Options','DENY'); self.send_header('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; form-action 'self'; frame-ancestors 'none'"); self.send_header('Content-Length',str(len(payload))); self.end_headers(); self.wfile.write(payload)
         def page(self,body,status=200):
+            """Avvolge il contenuto nel layout HTML comune con barra di navigazione."""
             self.send('<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SmartPanel Admin</title><style>body{font:16px system-ui;background:#101722;color:#f1f5f9;max-width:900px;margin:auto;padding:20px}a{color:#93c5fd}section,form{background:#1c2736;padding:16px;margin:12px 0;border-radius:10px}textarea,input,button{box-sizing:border-box;font:inherit;padding:10px;max-width:100%}textarea[hidden]{display:none}textarea{width:100%;height:420px;background:#101722;color:white}button{background:#2563eb;color:white;border:0;border-radius:6px}nav{line-height:2.5}label{display:block;margin:8px 0}</style><h1>SmartPanel Admin</h1><nav><a href="/">Dashboard</a> · <a href="/calendar">Calendario</a> · <a href="/weather">Meteo</a> · <a href="/settings">Configurazione</a> · <a href="/visual">Layout visuale</a> · <a href="/devices">Device Manager</a> · <a href="/backup">Backup</a> · <a href="/system">Sistema</a> · <a href="/edit?file=config.yaml">YAML</a> · <a href="/edit?file=layout.yaml">Layout</a> · <a href="/edit?file=devices.yaml">Dispositivi</a></nav>'+body+'</html>',status)
         def do_GET(self):
+            """Gestisce le route GET dell'interfaccia web (dashboard, editor, export, stato)."""
             if not self.allowed(): return
             u=urlsplit(self.path); q=parse_qs(u.query)
             try:
@@ -101,6 +114,7 @@ def start(root, cfg, calendar, weather, mqtt, restart=None):
                 else: self.page('Pagina non trovata',404)
             except Exception as e: self.page(esc(type(e).__name__)+': '+esc(e),400)
         def do_POST(self):
+            """Valida CSRF e payload, salva le modifiche con backup/rollback ed esegue le azioni richieste."""
             if not self.allowed(): return
             try:
                 size=int(self.headers.get('Content-Length','0'))

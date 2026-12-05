@@ -4,12 +4,15 @@ import pygame as pg
 import io
 
 class Widget(BaseWidget):
+    """Widget Smart Home: griglia dispositivi MQTT, diagnostica messaggi e dettagli camera/energia."""
     native_size = (760,355)
     def setup(self, options):
+        """Inizializza paginazione, flag vista diagnostica e dispositivo selezionato per i dettagli."""
         self.offset = 0
         self.diagnostic = False
         self.detail = None
     def render(self, ui, context):
+        """Smista il rendering tra vista dettaglio, dashboard dispositivi e diagnostica MQTT."""
         if self.detail is not None:
             return self.show_detail(ui,context)
         if not self.diagnostic:
@@ -35,13 +38,16 @@ class Widget(BaseWidget):
         if self.offset+5<len(messages):
             ui.button((645,315,100,32),'Giu',lambda: self.move(5))
     def move(self, delta):
+        """Aggiorna l'offset di paginazione mantenendolo >= 0."""
         self.offset=max(0,self.offset+delta)
 
     def toggle(self):
+        """Alterna tra la dashboard dispositivi e la lista messaggi MQTT di diagnostica."""
         self.diagnostic = not self.diagnostic
         self.offset = 0
 
     def dashboard(self, ui, context):
+        """Disegna le schede dei dispositivi MQTT (6 per pagina) con i relativi controlli."""
         mqtt = context.mqtt
         status, _, _ = mqtt.snapshot()
         items = mqtt.devices.snapshot() if mqtt.devices else []
@@ -59,7 +65,9 @@ class Widget(BaseWidget):
             kind = spec.get('type')
             enabled = status == 'Connesso' and state != 'In attesa' and spec.get('command_topic')
             ui.text(state if status=='Connesso' else 'Offline',x+10,y+88,14,'muted')
-            def cmd(v, ident=spec['id']): mqtt.devices.command(ident,v)
+            def cmd(v, ident=spec['id']):
+                """Invia un comando MQTT per il dispositivo specificato."""
+                mqtt.devices.command(ident,v)
             if enabled and kind == 'switch':
                 on, off = str(spec.get('on_value','ON')), str(spec.get('off_value','OFF'))
                 ui.button((x+120,y+47,52,32),'ON',lambda f=cmd,v=on:f(v),value==on)
@@ -85,9 +93,11 @@ class Widget(BaseWidget):
         if self.offset+6<len(items): ui.button((645,315,100,32),'Giu',lambda:self.move(6))
 
     def open_detail(self,mqtt,spec):
+        """Apre la vista dettaglio di un dispositivo camera/energy e richiede uno snapshot se camera."""
         self.detail=spec
         if spec.get('type')=='camera': mqtt.extras.snapshot(spec)
     def show_detail(self,ui,context):
+        """Mostra lo snapshot JPEG della telecamera o il grafico 24h del sensore energetico."""
         spec=self.detail; ex=context.mqtt.extras; ident=spec['id']
         ui.card((0,0,760,355)); ui.text(spec.get('name',ident),15,10,24)
         ui.button((620,8,125,32),'Indietro',lambda:setattr(self,'detail',None))

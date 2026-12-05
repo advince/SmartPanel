@@ -6,7 +6,10 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 class CalendarService:
+    """Servizio in background che sincronizza i calendari Google via OAuth2 e mantiene una cache SQLite."""
+
     def __init__(self, root, config):
+        """Carica le preferenze dei calendari e avvia il thread di sincronizzazione."""
         self.root = Path(root); self.config = config
         self.zone = ZoneInfo(config.get('timezone', 'Europe/Rome'))
         self.data = self.root / 'data'; self.data.mkdir(exist_ok=True)
@@ -21,16 +24,20 @@ class CalendarService:
         threading.Thread(target=self.run, daemon=True).start()
 
     def snapshot(self):
+        """Restituisce in modo thread-safe l'indice degli eventi e lo stato della sincronizzazione."""
         with self.lock: return self.events, self.status
 
     def settings(self):
+        """Restituisce la lista dei calendari noti abbinati al loro stato di attivazione."""
         with self.lock:
             return tuple((c, self.enabled(c)) for c in self.catalog)
 
     def enabled(self, c):
+        """Determina se un calendario è abilitato secondo le preferenze salvate o il default."""
         return self.prefs.get(c['key'], c['default'])
 
     def toggle(self, key):
+        """Attiva/disattiva la visibilità di un calendario e sveglia il worker per salvare e re-indicizzare."""
         with self.lock:
             c = next((c for c in self.catalog if c['key'] == key), None)
             if c is None: return
@@ -40,18 +47,22 @@ class CalendarService:
         self.wake.set()
 
     def refresh(self):
+        """Forza una sincronizzazione immediata svegliando il thread worker."""
         self.wake.set()
 
     def visible(self, events, prefs):
+        """Filtra gli eventi in base ai calendari abilitati e all'opzione hide_untitled."""
         return [e for e in events if prefs.get(e.get('key'), True)
                 and (not self.config.get('hide_untitled', True) or e.get('title','').strip() not in ('', 'Senza titolo'))]
 
     def request(self, url, token=None, fields=None):
+        """Esegue una richiesta HTTP GET/POST JSON verso le API Google con eventuale Bearer token."""
         req = Request(url, data=urlencode(fields).encode() if fields else None,
                       headers={'Authorization': 'Bearer '+token} if token else {})
         with urlopen(req, timeout=20) as r: return json.load(r)
 
     def pages(self, endpoint, token, params):
+        """Itera su tutte le pagine di un endpoint Google Calendar seguendo nextPageToken."""
         while True:
             result = self.request('https://www.googleapis.com/calendar/v3/'+endpoint+'?'+urlencode(params), token)
             yield from result.get('items', [])
@@ -59,6 +70,7 @@ class CalendarService:
             params['pageToken'] = result['nextPageToken']
 
     def sync(self, paths):
+        """Sincronizza eventi e catalogo calendari per tutti gli account JSON configurati."""
         from urllib.parse import quote
         today = datetime.now(self.zone).date()
         start = datetime.combine(today-timedelta(days=365), datetime.min.time(), self.zone)
@@ -92,6 +104,7 @@ class CalendarService:
         return sorted(events,key=lambda e:e['start']), catalog
 
     def run(self):
+        """Loop principale del worker: carica la cache SQLite, salva preferenze e sincronizza periodicamente."""
         with sqlite3.connect(self.data/'calendar.db') as db:
             db.execute('CREATE TABLE IF NOT EXISTS cache (id INTEGER PRIMARY KEY, payload TEXT)')
             row=db.execute('SELECT payload FROM cache WHERE id=1').fetchone()
@@ -134,6 +147,7 @@ class CalendarService:
 
 
 def on_day(e, day):
+    """Verifica se l'evento `e` ricade nella data `day` (gestendo sia tutto-il-giorno sia orari)."""
     if e['all_day']: return e['start'] <= day.isoformat() < e['end']
     a,b=datetime.fromisoformat(e['start']),datetime.fromisoformat(e['end'])
     start=datetime.combine(day,datetime.min.time(),a.tzinfo)
@@ -142,7 +156,8 @@ def on_day(e, day):
 
 
 def index_events(events, zone):
-    """Build once in the worker; published dictionaries are never mutated."""
+    """Costruisce una mappa immutabile {date: tuple(eventi)} espandendo gli eventi multi-giorno."""
+    # Build once in the worker; published dictionaries are never mutated.
     index = {}
     for event in events:
         if event['all_day']:

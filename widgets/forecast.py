@@ -2,8 +2,10 @@ from core.widget import BaseWidget
 from widgets.weather import icon,number
 from datetime import date
 class Widget(BaseWidget):
+    """Widget previsioni meteo a 5 giorni con dettagli correnti e pulsante di aggiornamento."""
     native_size=(760,305)
     def render(self,ui,context):
+        """Renderizza i dati meteo attuali e le schede dei prossimi 5 giorni."""
         data,status=context.weather.snapshot()
         data=data or {}; c=data.get('current',{}); d=data.get('daily',{})
         ui.card((0,0,760,305))
@@ -13,6 +15,7 @@ class Widget(BaseWidget):
         for i,day in enumerate(d.get('time',[])[:5]):
             x=10+i*150
             def val(k):
+                """Estrae in sicurezza il valore del giorno `i` dalla lista giornaliera `k`."""
                 a=d.get(k,[]); return a[i] if i<len(a) else None
             ui.card((x,85,140,175),'background')
             label=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'][date.fromisoformat(day).weekday()]

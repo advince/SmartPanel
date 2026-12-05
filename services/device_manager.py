@@ -4,7 +4,10 @@ import time
 import threading
 
 class DeviceManager:
+    """Gestisce configurazione, stato, normalizzazione e invio comandi per i dispositivi MQTT."""
+
     def __init__(self, specs):
+        """Valida le specifiche dei dispositivi e costruisce l'indice per topic di stato."""
         self.lock = threading.Lock()
         self.specs = []
         self.values = {}
@@ -28,6 +31,7 @@ class DeviceManager:
         self.topics = list(self.by_topic)
 
     def receive(self, topic, payload):
+        """Elabora un payload MQTT in ingresso, applica parsing/scala/normalizzazione e aggiorna lo stato."""
         for spec in self.by_topic.get(topic, ()):
             try:
                 value = payload.decode('utf-8')
@@ -56,6 +60,7 @@ class DeviceManager:
                     self.errors.pop(spec['id'], None)
 
     def snapshot(self):
+        """Restituisce una fotografia thread-safe di tutti i dispositivi con valore e stato (OK/Scaduto/Timeout)."""
         now = time.monotonic()
         with self.lock:
             values = dict(self.values)
@@ -74,6 +79,7 @@ class DeviceManager:
 
     @staticmethod
     def normalize(spec, value):
+        """Normalizza e valida il valore in base al tipo di dispositivo (climate, cover, dimmer, rgb, switch)."""
         kind = spec.get('type')
         if kind == 'climate':
             n=float(value)
@@ -94,6 +100,7 @@ class DeviceManager:
         return str(value)
 
     def command(self, ident, value):
+        """Prepara e pubblica un comando MQTT verso il dispositivo, impostando un timeout di attesa conferma."""
         spec = next((s for s in self.specs if s['id']==ident), None)
         if not spec or not spec.get('command_topic') or not self.publisher: return False
         try:
