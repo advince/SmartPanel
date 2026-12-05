@@ -1,6 +1,6 @@
 # SmartPanel — Domotica e MQTT
 
-Manuale v0.5.7. Broker di riferimento: `192.168.178.110:1883`. Home Assistant non è obbligatorio. I topic e gli indirizzi dei dispositivi negli esempi sono dimostrativi.
+Manuale v0.5.7. Broker di riferimento: `192.0.2.10:1883`. Home Assistant non è obbligatorio. I topic e gli indirizzi dei dispositivi negli esempi sono dimostrativi.
 
 ## Utilizzo tramite touchscreen
 
@@ -34,7 +34,7 @@ Aggiungere/modificare una sola sezione MQTT:
 ```yaml
 mqtt:
   enabled: true
-  host: 192.168.178.110
+  host: 192.0.2.10
   port: 1883
   username: ""
   password: ""
@@ -46,7 +46,7 @@ mqtt:
 | Chiave | Default | Uso |
 |---|---|---|
 | enabled | true | Abilita client MQTT |
-| host | 192.168.178.110 | Broker |
+| host | 192.0.2.10 | Broker |
 | port | 1883 | Porta MQTT |
 | username/password | assenti | Credenziali, se richieste |
 | tls | false | TLS con trust store predefinito; impostare anche la porta corretta |
@@ -157,22 +157,22 @@ Stati: Attesa (nessun dato), OK, Scaduto, Errore (payload invalido), In attesa (
 ## Test MQTT
 
 ```bash
-mosquitto_sub -h 192.168.178.110 -t 'casa/#' -v
+mosquitto_sub -h 192.0.2.10 -t 'casa/#' -v
 ```
 
 In un altro terminale, con la configurazione di esempio:
 
 ```bash
-mosquitto_pub -h 192.168.178.110 -t casa/esp32/telemetry -m '{"sensors":{"temperature":23.5,"humidity":48}}' -r
-mosquitto_pub -h 192.168.178.110 -t casa/potenza -m '420' -r
+mosquitto_pub -h 192.0.2.10 -t casa/esp32/telemetry -m '{"sensors":{"temperature":23.5,"humidity":48}}' -r
+mosquitto_pub -h 192.0.2.10 -t casa/potenza -m '420' -r
 ```
 
 Per simulare uno switch usare topic di test dedicati, non un attuatore reale. Aggiungere una scheda switch con `state_topic: smartpanel/test/relay/state` e `command_topic: smartpanel/test/relay/set`, poi riavviare. In un terminale:
 
 ```bash
-mosquitto_sub -h 192.168.178.110 -t smartpanel/test/relay/set |
+mosquitto_sub -h 192.0.2.10 -t smartpanel/test/relay/set |
 while IFS= read -r value; do
-  mosquitto_pub -h 192.168.178.110 -t smartpanel/test/relay/state -m "$value" -r
+  mosquitto_pub -h 192.0.2.10 -t smartpanel/test/relay/state -m "$value" -r
 done
 ```
 

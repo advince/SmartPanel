@@ -29,3 +29,7 @@ Testare avvio a freddo, splash, touch, standby/wake, web, MQTT, calendario, riav
 ## Licenza
 
 SmartPanel è distribuito con licenza [Apache License 2.0](LICENSE) (SPDX: Apache-2.0). Le dipendenze di terze parti mantengono le rispettive licenze.
+
+## Documentation portal
+
+`python -m pip install -r requirements-docs.txt` then `mkdocs serve`. Build with `mkdocs build --strict`. Enable GitHub Pages with source GitHub Actions to deploy on main. English and Italian chapters are under docs/en and docs/it.

@@ -28,9 +28,9 @@ python authorize.py --credentials credentials.json --account work
 Il secondo account è facoltativo. Autorizzare l'account corretto nel browser per ogni esecuzione. Il nome account deve essere alfanumerico. Lo scope è `https://www.googleapis.com/auth/calendar.readonly`. Il programma genera `accounts/personal.json` e, se richiesto, `accounts/work.json`.
 
 ```bash
-ssh advince@raspberrypi.local 'mkdir -p ~/smartpanel/accounts; chmod 700 ~/smartpanel/accounts'
-scp accounts/*.json advince@raspberrypi.local:~/smartpanel/accounts/
-ssh advince@raspberrypi.local 'chmod 600 ~/smartpanel/accounts/*.json'
+ssh USER@PANEL 'mkdir -p ~/smartpanel/accounts; chmod 700 ~/smartpanel/accounts'
+scp accounts/*.json USER@PANEL:~/smartpanel/accounts/
+ssh USER@PANEL 'chmod 600 ~/smartpanel/accounts/*.json'
 ```
 
 Non pubblicare token, client secret o cache in Git. I token OAuth possono scadere o essere revocati; in particolare un'app OAuth esterna in modalità test può avere refresh token di durata limitata. Ripetere l'autorizzazione se necessario.

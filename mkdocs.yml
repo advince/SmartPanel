@@ -1,0 +1,90 @@
+site_name: SmartPanel Documentation
+site_description: SmartPanel 1.0.0 technical documentation
+theme:
+  name: material
+  language: en
+  palette:
+  - scheme: default
+    toggle:
+      icon: material/weather-night
+      name: Dark mode
+  - scheme: slate
+    toggle:
+      icon: material/weather-sunny
+      name: Light mode
+  features:
+  - navigation.sections
+  - navigation.top
+  - search.highlight
+  - content.code.copy
+plugins:
+- search:
+    lang:
+    - en
+    - it
+markdown_extensions:
+- admonition
+- tables
+- pymdownx.highlight
+- pymdownx.superfences:
+    custom_fences:
+    - name: mermaid
+      class: mermaid
+      format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+- Home: index.md
+- English:
+  - Start:
+    - SmartPanel documentation: en/index.md
+    - Installation and first boot: en/start/install.md
+  - User:
+    - Dashboard and navigation: en/user/dashboard.md
+    - Google Calendar: en/user/calendar.md
+    - Weather: en/user/weather.md
+    - Smart home and MQTT: en/user/mqtt.md
+    - Power management: en/user/power.md
+  - Config:
+    - Web administration: en/config/web.md
+    - YAML and layout: en/config/layout.md
+  - Hardware:
+    - Hardware and display: en/hardware/display.md
+  - Development:
+    - Architecture and widget SDK: en/dev/architecture.md
+  - Admin:
+    - Maintenance and recovery: en/admin/maintenance.md
+  - Security:
+    - Security and licensing: en/security/index.md
+  - Support:
+    - Troubleshooting: en/support/troubleshooting.md
+    - Validation and releases: en/support/testing.md
+- Italiano:
+  - Start:
+    - Documentazione SmartPanel: it/index.md
+    - Installazione e primo avvio: it/start/install.md
+  - User:
+    - Dashboard e navigazione: it/user/dashboard.md
+    - Google Calendar: it/user/calendar.md
+    - Meteo: it/user/weather.md
+    - Domotica e MQTT: it/user/mqtt.md
+    - Gestione energia: it/user/power.md
+  - Config:
+    - Amministrazione web: it/config/web.md
+    - YAML e layout: it/config/layout.md
+  - Hardware:
+    - Hardware e display: it/hardware/display.md
+  - Development:
+    - Architettura e SDK widget: it/dev/architecture.md
+  - Admin:
+    - Manutenzione e ripristino: it/admin/maintenance.md
+  - Security:
+    - Sicurezza e licenze: it/security/index.md
+  - Support:
+    - Risoluzione problemi: it/support/troubleshooting.md
+    - Validazione e release: it/support/testing.md
+- Original manuals (IT):
+  - CALENDAR.md
+  - POWER_MANAGEMENT.md
+  - SMART_HOME.md
+  - VALIDATION.md
+  - WEATHER.md
+  - WEB_ADMIN.md

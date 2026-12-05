@@ -9,7 +9,7 @@ web:
   port: 8080
 ```
 
-Avviare SmartPanel. Leggere `cat ~/smartpanel/data/web_password.txt` via SSH. Utente admin. Dal PC: `ssh -L 8080:127.0.0.1:8080 advince@raspberrypi.local` e aprire http://localhost:8080. Per accesso LAN diretto impostare bind: 0.0.0.0, solo su rete fidata: HTTP Basic non cifra password o dati. Non esporre a Internet. Per cambiare password fermare SmartPanel, eliminare il file password e riavviare.
+Avviare SmartPanel. Leggere `cat ~/smartpanel/data/web_password.txt` via SSH. Utente admin. Dal PC: `ssh -L 8080:127.0.0.1:8080 USER@PANEL` e aprire http://localhost:8080. Per accesso LAN diretto impostare bind: 0.0.0.0, solo su rete fidata: HTTP Basic non cifra password o dati. Non esporre a Internet. Per cambiare password fermare SmartPanel, eliminare il file password e riavviare.
 
 Dashboard: stato Google, meteo, MQTT. Calendario: selezione calendari già autorizzati e sync. Nuovi account richiedono authorize.py. Meteo: ricerca comune, aggiornare risultati dopo la ricerca asincrona, selezionare. Configurazione, Layout e Dispositivi: editor YAML con validazione di base e backup precedente in data/*.bak. Salvare e riavviare manualmente SmartPanel per applicare YAML. Il comune scelto via UI prevale sullo YAML. Non sono presenti editor visuale drag-and-drop, wizard dispositivi, export completo o riavvio remoto. I backup possono contenere credenziali, non condividerli. Conservare un backup completo prima di aggiornare.
 
